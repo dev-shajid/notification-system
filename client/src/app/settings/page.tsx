@@ -12,7 +12,7 @@ export default function SettingsPage() {
   return (
     <>
       <Navbar />
-      <main className="container max-w-2xl py-8">
+      <main className="container mx-auto max-w-2xl py-8">
         <PreferencesPanel />
       </main>
     </>

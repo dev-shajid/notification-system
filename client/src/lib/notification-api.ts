@@ -1,5 +1,10 @@
 import { api } from "./api-client";
-import { NotificationListResponse, NotificationPreference, NotificationRecord } from "@/types";
+import {
+  NotificationListResponse,
+  NotificationPreference,
+  NotificationRecord,
+  TriggerNotificationInput,
+} from "@/types";
 
 export const notificationApi = {
   async list(limit = 20, offset = 0): Promise<NotificationListResponse> {
@@ -21,6 +26,11 @@ export const notificationApi = {
 
   async updatePreferences(updates: Partial<NotificationPreference>): Promise<NotificationPreference> {
     const { data } = await api.patch<NotificationPreference>("/notifications/preferences", updates);
+    return data;
+  },
+
+  async trigger(payload: TriggerNotificationInput): Promise<{ eventId: string; status: string }> {
+    const { data } = await api.post<{ eventId: string; status: string }>("/notifications/trigger", payload);
     return data;
   },
 };

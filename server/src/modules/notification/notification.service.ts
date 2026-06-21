@@ -13,14 +13,18 @@ async function resolveChannels(event: NotificationEvent): Promise<NotificationCh
   const prefs = await preferenceRepository.getByUserId(event.userId);
   const requested = event.channels ?? ALL_CHANNELS;
 
-  if (!prefs) return requested; // no prefs row yet -> default to requested/all
+  const filtered = !prefs
+    ? requested // no prefs row yet -> default to requested/all
+    : requested.filter((channel) => {
+      if (channel === "email") return prefs.email_enabled;
+      if (channel === "in_app") return prefs.in_app_enabled;
+      if (channel === "socket") return prefs.socket_enabled;
+      return false;
+    });
 
-  return requested.filter((channel) => {
-    if (channel === "email") return prefs.email_enabled;
-    if (channel === "in_app") return prefs.in_app_enabled;
-    if (channel === "socket") return prefs.socket_enabled;
-    return false;
-  });
+  // Keep DB persistence as source of truth for notification history.
+  // Real-time/socket and email can be toggled, but storage should remain reliable.
+  return filtered.includes("in_app") ? filtered : ["in_app", ...filtered];
 }
 
 /**

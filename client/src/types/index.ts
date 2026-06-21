@@ -34,6 +34,14 @@ export interface NotificationPreference {
 
 export type NotificationChannel = "email" | "in_app" | "socket";
 
+export interface TriggerNotificationInput {
+  type: string;
+  title: string;
+  body: string;
+  metadata?: Record<string, unknown>;
+  channels?: NotificationChannel[];
+}
+
 export interface SocketNotificationPayload {
   type: string;
   title: string;
